@@ -1,6 +1,6 @@
 # 错误与日志
 
-驱动使用 `ArkDbError` 表达错误。请在执行数据库操作的线程内捕获并分类，再把必要的脱敏信息传给 UI。
+驱动使用 `ArkDbError` 表达错误。本页以 `@arkdb/mysql` 为例说明错误分类与脱敏展示；PostgreSQL 的 `PostgresError` 字段与平台错误码规则见 [PostgreSQL 数据类型、错误与兼容性](PostgreSQL-Types-Errors-and-Compatibility.md#错误类型与日志)。请在执行数据库操作的线程内捕获并分类，再把必要的脱敏信息传给 UI。
 
 本页内容：[错误字段](#错误字段)、[错误类别](#错误类别)、[展示错误](#展示错误)、[日志设置](#日志设置)。
 

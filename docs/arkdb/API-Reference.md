@@ -1,6 +1,6 @@
 # 公共接口与错误处理
 
-所有公开类型都从 `@arkdb/mysql` 导入。应用不应导入包内路径，也无需直接依赖 `@arkdb/core`。
+本页说明 `@arkdb/mysql` 1.1.0 的公开导出；PostgreSQL 接口请查阅 [PostgreSQL 接口与配置参考](PostgreSQL-API-and-Configuration.md)。所有 MySQL 公开类型都从 `@arkdb/mysql` 导入，应用不应导入包内路径，也无需直接依赖 `@arkdb/core`。
 
 按需查阅：[工厂与连接](#工厂与连接)、[可选能力](#可选能力)、[元数据与服务器指标](#元数据与服务器指标)、[类型化错误](#类型化错误)、[日志](#日志)、[其他导出](#其他导出)。版本来源见[兼容性与升级](Compatibility-and-Upgrading.md)。
 

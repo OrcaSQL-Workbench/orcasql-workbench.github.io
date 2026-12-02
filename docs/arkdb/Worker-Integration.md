@@ -2,7 +2,7 @@
 
 数据库连接由应用自己的 Worker 管理。页面负责输入和展示，Worker 负责连接、执行和关闭。驱动不会创建 Worker，也不会替应用排队并发请求。
 
-可参考 [1.1.0 Stage 示例](https://github.com/OrcaSQL-Workbench/ArkDB/tree/mysql-v1.1.0/examples/mysql-client)接入。
+MySQL 与 PostgreSQL 遵循相同的 Stage 模型 Worker 接入方式，分别可参考 [MySQL 1.1.0 Stage 示例](https://github.com/OrcaSQL-Workbench/ArkDB/tree/mysql-v1.1.0/examples/mysql-client)、[PostgreSQL 1.0.0 Stage 示例](https://github.com/OrcaSQL-Workbench/ArkDB/tree/pgsql-v1.0.0/examples/postgres-client)与[双 HAR 共存示例](https://github.com/OrcaSQL-Workbench/ArkDB/tree/pgsql-v1.0.0/examples/dual-har-client)。
 
 ## 注册入口
 
@@ -199,3 +199,13 @@ async function run(request: ConnectionRequest): Promise<void> {
 | `sample\SampleRunner.ets` | 校验、连接、读取、脱敏和清理 |
 
 在目标设备上运行前，请配置调试签名，并验证网络、证书和目标 MySQL 环境。建议项目见[兼容性与升级](Compatibility-and-Upgrading.md#验证范围)。
+
+PostgreSQL 的独立 Worker 示例位于 [examples/postgres-client](https://github.com/OrcaSQL-Workbench/ArkDB/tree/pgsql-v1.0.0/examples/postgres-client)，结构相同（入口为 `workers\postgres.worker.ets`），使用默认 `VERIFY_FULL` TLS 执行固定只读流式查询。接入指南见 [PostgreSQL 下载与快速接入](PostgreSQL-Getting-Started.md)。
+
+## 同时集成多个驱动 HAR
+
+同一个应用模块可以同时依赖 `@arkdb/mysql` 和 `@arkdb/postgres` 两个自包含 HAR，无需安装 `@arkdb/core`。整合多驱动时请注意以下边界（参考 [examples/dual-har-client](https://github.com/OrcaSQL-Workbench/ArkDB/tree/pgsql-v1.0.0/examples/dual-har-client)）：
+
+- **包内局部构造器身份**：两个 HAR 各自内置了一份共享核心代码，因此 `ArkDbError`、`QueryResult` 等共享类型的 `instanceof` 判断均为**包内局部**。不要用 `@arkdb/mysql` 导出的 `ArkDbError` 去判断 `@arkdb/postgres` 抛出的错误，反之亦然。
+- **按驱动隔离 Worker**：建议为 MySQL 和 PostgreSQL 分别注册独立 Worker，避免单线程状态互相阻塞；停止或替换其中一个 Worker 时，另一个 Worker 可继续正常运行。
+- **协作关闭与退出确认**：宿主请求关闭 Worker 时，先等待 Worker 确认关闭并正常退出；只有在超时未退出时才强制终止，并在确认退出前阻止重叠启动新代次 Worker。
