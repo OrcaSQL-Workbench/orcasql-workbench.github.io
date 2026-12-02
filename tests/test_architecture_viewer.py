@@ -55,6 +55,7 @@ class ArchitectureViewerTests(unittest.TestCase):
         source = viewer.path.read_text(encoding="utf-8")
         self.assertNotIn("ARKDB_ARCHITECTURE_SVG", source)
         self.assertIn("KILL QUERY", source)
+        self.assertIn("CancelRequest", source)
         self.assertIn('class="viewer-fallback"', source)
         diagram = ET.fromstring(re.search(r"<svg\b.*?</svg>", source, re.DOTALL)[0])
         self.assertEqual(diagram.get("role"), "img")
@@ -128,15 +129,40 @@ class ArchitectureViewerTests(unittest.TestCase):
         )[1])
         repository = payload["repository"]
         self.assertRegex(repository["revision"], r"^[a-f0-9]{40}$")
-        self.assertEqual(repository["shortRevision"], "mysql-v1.1.0")
-        self.assertTrue(repository["href"].endswith("/tree/mysql-v1.1.0"))
+        self.assertEqual(repository["shortRevision"], "pgsql-v1.0.0")
+        self.assertTrue(repository["href"].endswith("/tree/pgsql-v1.0.0"))
+        tags_seen = set()
+        total_refs = 0
         for sources in payload["nodes"].values():
             for source in sources:
-                self.assertIn("/blob/mysql-v1.1.0/", source["href"])
+                total_refs += 1
+                match = re.search(r"/blob/(mysql-v1\.1\.0|pgsql-v1\.0\.0)/", source["href"])
+                self.assertIsNotNone(match, f"Unexpected release tag in viewer source link: {source['href']}")
+                tags_seen.add(match[1])
                 self.assertNotIn(repository["revision"], source["href"])
+                expected_suffix = f"/{source['path']}#L{source['line']}-L{source['endLine']}"
+                self.assertTrue(source["href"].endswith(expected_suffix), source["href"])
+        self.assertEqual(payload["referenceCount"], total_refs)
+        self.assertEqual(tags_seen, {"mysql-v1.1.0", "pgsql-v1.0.0"})
         self.assertIn('aria-label="相关源码"', template)
         self.assertIn("以下链接对应本手册版本的源码位置。", template)
         self.assertNotIn("已验证的源代码证据", template)
+        self.assertNotIn("仅 MySQL 已实现", template)
+        rail = re.search(r'<aside\b[^>]*class="reader-rail"[^>]*>.*?</aside>', template, re.DOTALL)[0]
+        self.assertIn("@arkdb/mysql", rail)
+        self.assertIn("@arkdb/postgres", rail)
+        self.assertIn("CancelRequest", rail)
+        core_ref = next(s for s in payload["nodes"]["core"] if s["path"] == "core/Index.ets")
+        self.assertEqual(core_ref["endLine"], 32)
+        worker_ref = next(s for s in payload["nodes"]["host"]
+                          if s["path"].endswith("mysql.worker.ets"))
+        self.assertEqual(worker_ref["endLine"], 29)
+        pg_server_ref = next(s for s in payload["nodes"]["pgsql-server"]
+                             if s["path"].endswith("PostgresTcpTransport.ets"))
+        self.assertEqual((pg_server_ref["line"], pg_server_ref["endLine"]), (320, 354))
+        pg_retire_ref = next(s for s in payload["nodes"]["pgsql-cancel"]
+                             if s["path"].endswith("PostgresConnectionLifecycle.ets") and s["line"] == 789)
+        self.assertEqual(pg_retire_ref["endLine"], 796)
 
     def test_workbench_does_not_receive_the_interactive_exception(self):
         destination = self.root / "site"

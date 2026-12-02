@@ -36,7 +36,17 @@ AUTHORED_EXAMPLES = {
     "worker-messages": "Worker-Integration.md",
     "worker-host": "Worker-Integration.md",
     "worker-entry": "Worker-Integration.md",
+    "pg-connection-context": "PostgreSQL-Connections.md",
+    "pg-prepared-execute": "PostgreSQL-Queries-and-Streaming.md",
+    "pg-cancel-timeout": "PostgreSQL-Transactions-and-Cancellation.md",
+    "pg-metadata-inspect": "PostgreSQL-Metadata.md",
+    "pg-error-handling": "PostgreSQL-Types-Errors-and-Compatibility.md",
 }
+
+RELEASE_GUIDE_FIXTURES = (
+    ("mysql", "arkdb-mysql-1.1.0-examples.json"),
+    ("pgsql", "arkdb-postgres-1.0.0-examples.json"),
+)
 
 
 class ArkDbManualTests(unittest.TestCase):
@@ -45,8 +55,11 @@ class ArkDbManualTests(unittest.TestCase):
         self.documentation = Documentation(self.manual.source, self.manual)
 
     def test_examples_match_the_downloaded_release_guide(self):
-        baseline = json.loads((FIXTURES / "arkdb-mysql-1.1.0-examples.json").read_text(encoding="utf-8"))
-        examples = baseline["examples"]
+        examples = {}
+        for driver, filename in RELEASE_GUIDE_FIXTURES:
+            baseline = json.loads((FIXTURES / filename).read_text(encoding="utf-8"))
+            for name, source in baseline["examples"].items():
+                examples[f"{driver}:{name}"] = source
         found = set()
         authored = {}
         for page in self.documentation.pages:
@@ -81,6 +94,7 @@ class ArkDbManualTests(unittest.TestCase):
             "密封发行记录",
             "发布证据",
         )
+        unsupported_databases = ("SQLite", "Oracle", "SQL Server")
         raw_revision = re.compile(r"(?<![0-9a-f])(?:[0-9a-f]{40}|[0-9a-f]{64})(?![0-9a-f])")
         project = self.documentation.source.parent.parent
         public_surfaces = [
@@ -93,7 +107,8 @@ class ArkDbManualTests(unittest.TestCase):
             with self.subTest(page=path.name):
                 for phrase in forbidden_phrases:
                     self.assertNotIn(phrase, content)
-                self.assertNotIn("PostgreSQL", content)
+                for database in unsupported_databases:
+                    self.assertNotIn(database, content)
                 self.assertIsNone(
                     raw_revision.search(content),
                     f"{path.name}: public documentation must link by release version, not raw revisions",
@@ -174,6 +189,66 @@ class ArkDbManualTests(unittest.TestCase):
             "Architecture.md").read_text(encoding="utf-8")
         self.assertIn("如果回调结束时仍有操作正在进行", architecture)
         self.assertIn("随后尝试回滚并让 `run()` 抛错", architecture)
+
+    def test_postgres_lifecycle_and_api_boundaries_are_explicit(self):
+        connections = self.documentation.source.joinpath(
+            "PostgreSQL-Connections.md").read_text(encoding="utf-8")
+        self.assertIn("VERIFY_FULL", connections)
+        self.assertIn("不会静默降级", connections)
+        self.assertIn("allowCleartextPassword", connections)
+        self.assertIn("SET search_path", connections)
+        self.assertIn("$user", connections)
+        self.assertIn("重新连接", connections)
+
+        queries = self.documentation.source.joinpath(
+            "PostgreSQL-Queries-and-Streaming.md").read_text(encoding="utf-8")
+        self.assertIn("$1", queries)
+        self.assertIn("quotePostgresIdentifier", queries)
+        self.assertIn("63", queries)
+        self.assertIn("提前关闭", queries)
+        self.assertIn("不会限制服务端 DML", queries)
+        self.assertIn("COPY", queries)
+        self.assertIn("CopyFail", queries)
+        self.assertIn("超过默认的 `maxResultBytes`", queries)
+        self.assertIn("`prepared.execute()`", queries)
+
+        transactions = self.documentation.source.joinpath(
+            "PostgreSQL-Transactions-and-Cancellation.md").read_text(encoding="utf-8")
+        self.assertIn("Serializable", transactions)
+        self.assertIn("readOnly", transactions)
+        self.assertIn("deferrable", transactions)
+        self.assertIn("failed_transaction", transactions)
+        self.assertIn("CancelRequest", transactions)
+        self.assertIn("57014", transactions)
+        self.assertIn("statementTimeoutMs", transactions)
+        self.assertIn("不适用于 `query()`", transactions)
+        self.assertIn("静态返回类型为 `DatabaseSessionStatus`", transactions)
+        self.assertIn("class PostgresQueryObservation", transactions)
+        self.assertIn("class PostgresCancellationFailure", transactions)
+        self.assertNotIn("let queryFailure: Object | null = null;", transactions)
+
+        metadata = self.documentation.source.joinpath(
+            "PostgreSQL-Metadata.md").read_text(encoding="utf-8")
+        self.assertIn("features.metadata", metadata)
+        self.assertIn("DbObjectKind.Event", metadata)
+        self.assertIn("不支持服务器指标", metadata)
+
+        types_errors = self.documentation.source.joinpath(
+            "PostgreSQL-Types-Errors-and-Compatibility.md").read_text(encoding="utf-8")
+        self.assertIn("PostgresError", types_errors)
+        self.assertIn("TLS_HOSTNAME_MISMATCH", types_errors)
+        self.assertIn("nativeCode", types_errors)
+        self.assertIn("int8", types_errors)
+        self.assertIn("bigint", types_errors)
+        self.assertIn("bytea", types_errors)
+        self.assertIn("Uint8Array", types_errors)
+        self.assertIn("包内局部", types_errors)
+
+        worker = self.documentation.source.joinpath(
+            "Worker-Integration.md").read_text(encoding="utf-8")
+        self.assertIn("dual-har-client", worker)
+        self.assertIn("instanceof", worker)
+        self.assertIn("包内局部", worker)
 
     def test_old_page_routes_titles_and_heading_links_remain_available(self):
         legacy = json.loads((FIXTURES / "arkdb-legacy-routes.json").read_text(encoding="utf-8"))
@@ -260,6 +335,8 @@ class ArkDbManualTests(unittest.TestCase):
                          title.get("id") + " " + description.get("id"))
         self.assertIn("MySqlConnection", description.text)
         self.assertIn("KILL QUERY", description.text)
+        self.assertIn("PostgresConnection", description.text)
+        self.assertIn("CancelRequest", description.text)
         self.assertIn("prefers-color-scheme", source.decode("utf-8"))
         for element in svg.iter():
             self.assertNotIn(element.tag.rsplit("}", 1)[-1],
@@ -289,10 +366,18 @@ class ArkDbManualTests(unittest.TestCase):
             child.attrGet("href").startswith(provenance["repository"] + "/blob/")
         ]
         self.assertTrue(source_links, "Architecture guide must link to source evidence")
+        allowed_prefixes = (
+            provenance["repository"] + "/blob/mysql-v1.1.0/",
+            provenance["repository"] + "/blob/pgsql-v1.0.0/",
+        )
+        seen_tags = set()
         for link in source_links:
-            self.assertTrue(link.startswith(
-                provenance["repository"] + "/blob/mysql-v1.1.0/"),
-                f"Source link must use the documented release tag: {link}")
+            self.assertTrue(
+                link.startswith(allowed_prefixes),
+                f"Source link must use a documented release tag: {link}",
+            )
+            seen_tags.add("mysql-v1.1.0" if "/blob/mysql-v1.1.0/" in link else "pgsql-v1.0.0")
+        self.assertEqual(seen_tags, {"mysql-v1.1.0", "pgsql-v1.0.0"})
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 1108 1620" role="img" focusable="false" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="max-width: 100%; height: auto;" width="1108" height="1620" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 1320 1228" role="img" focusable="false" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="max-width: 100%; height: auto;" width="1320" height="1228" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -401,10 +401,10 @@ svg[data-preset="editorial"][data-animation="trace"] [data-animate="node"] { ani
 svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #d9dee5; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #475569; --arrow-emphasis: #047857; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #047857; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #92400e; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #be123c; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #475569; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; }
 svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; }
 rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="1108" height="1620" class="c-bg-rect"/>
-        <title id="archify-diagram-title">ArkDB 总览架构</title>
-        <desc id="archify-diagram-description">宿主应用通过公共工厂创建 MySqlConnection 外观；连接生命周期和命令门统一管理物理会话、generic/MySQL 可选能力、文本与预处理结果流。PacketChannel 和 TcpTransport 连接远端 MySQL，core 在同一 HAR 内提供共享契约、预算与错误基础设施。握手与认证走协议通道，元数据与指标复用连接能力；取消通过独立控制会话发送 KILL QUERY，不共用正在执行查询的 socket。Worker 由宿主选择和管理。</desc>
-        <metadata>{"repository":"https://github.com/OrcaSQL-Workbench/ArkDB","revision":"126f786f93416f7d6894d842bf85aa26c7accbe4","diagram_type":"architecture"}</metadata>
+</style><rect x="0" y="0" width="1320" height="1228" class="c-bg-rect"/>
+        <title id="archify-diagram-title">ArkDB 双驱动总览架构</title>
+        <desc id="archify-diagram-description">宿主应用可单独或同时集成 @arkdb/mysql 与 @arkdb/postgres 两个自包含 HAR，每个 HAR 各自内置 core 共享契约、结果预算、错误与日志设施。MySQL 侧经 MySqlDriverFactory 创建 MySqlConnection，通过命令门、握手认证、PacketChannel 与 TcpTransport 连接远端 MySQL，元数据与服务器指标借用同一连接，取消通过独立控制会话发送 KILL QUERY。PostgreSQL 侧经 PostgresDriverFactory 创建 PostgresConnection，通过命令门、SCRAM-SHA-256/MD5 认证、PostgresMessageChannel 与 PostgresTcpTransport 连接远端 PostgreSQL，元数据借用同一连接（不支持服务器指标），取消通过独立 TCP/TLS 连接发送 CancelRequest。Worker 由宿主选择和管理。</desc>
+        <metadata>{"repository":"https://github.com/OrcaSQL-Workbench/ArkDB","revision":"d61d35fd0f3ff5fb38d60c8dd4af3ec6eb3f0a3f","diagram_type":"architecture"}</metadata>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -427,269 +427,346 @@ rect.c-bg-rect { fill: var(--bg); }
         <!-- Background Grid -->
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
-        <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码" x="12" y="212" width="1056" height="1135" rx="12" class="c-region" stroke-width="1"/>
+        <!-- Boundaries -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="单一 @arkdb/mysql HAR：mysql 实现 + 内置 core" x="16" y="176" width="516" height="774" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core" x="788" y="176" width="516" height="774" rx="12" class="c-region" stroke-width="1"/>
 
-        <!-- Connection paths (before components for correct z-order) -->
+        <!-- Connection paths -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 122 L 500 240" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="host" data-edge-to="public-api" data-edge-label="公共 API" data-edge-key="0" data-edge-id="host-api" data-composition-points="500,122;500,240" data-composition-crossover="halo" data-composition-independent="true" d="M 500 122 L 500 240" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 550 118 L 550 140 Q 550 148 542 148 L 282 148 Q 274 148 274 156 L 274 224" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="host" data-edge-to="mysql-api" data-edge-label="@arkdb/mysql 公共 API" data-edge-key="0" data-edge-id="host-mysql-api" data-composition-points="550,118;550,148;274,148;274,224" data-composition-crossover="halo" data-composition-independent="true" d="M 550 118 L 550 140 Q 550 148 542 148 L 282 148 Q 274 148 274 156 L 274 224" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 322 L 500 445" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="public-api" data-edge-to="connection" data-edge-label="创建连接" data-edge-key="1" data-edge-id="api-connection" data-composition-points="500,322;500,445" data-composition-crossover="halo" data-composition-independent="true" d="M 500 322 L 500 445" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 770 118 L 770 140 Q 770 148 778 148 L 1038 148 Q 1046 148 1046 156 L 1046 224" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="host" data-edge-to="pgsql-api" data-edge-label="@arkdb/postgres 公共 API" data-edge-key="1" data-edge-id="host-pgsql-api" data-composition-points="770,118;770,148;1046,148;1046,224" data-composition-crossover="halo" data-composition-independent="true" d="M 770 118 L 770 140 Q 770 148 778 148 L 1038 148 Q 1046 148 1046 156 L 1046 224" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 370 484 L 270 484" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="connection" data-edge-to="core" data-edge-label="实现与复用" data-edge-key="2" data-edge-id="connection-core" data-composition-points="370,484;270,484" data-composition-crossover="halo" data-composition-independent="true" d="M 370 484 L 270 484" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 274 306 L 274 386" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mysql-api" data-edge-to="mysql-connection" data-edge-label="创建连接" data-edge-key="2" data-edge-id="mysql-api-conn" data-composition-points="274,306;274,386" data-composition-crossover="halo" data-composition-independent="true" d="M 274 306 L 274 386" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 790 484 L 630 484" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="providers" data-edge-to="connection" data-edge-label="query / queryStream" data-edge-key="3" data-edge-id="providers-connection" data-composition-points="790,484;630,484" data-composition-crossover="halo" data-composition-independent="true" d="M 790 484 L 630 484" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1046 306 L 1046 386" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="pgsql-api" data-edge-to="pgsql-connection" data-edge-label="创建连接" data-edge-key="3" data-edge-id="pgsql-api-conn" data-composition-points="1046,306;1046,386" data-composition-crossover="halo" data-composition-independent="true" d="M 1046 306 L 1046 386" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 370 498 L 328 498 Q 320 498 320 506 L 320 786 Q 320 794 312 794 L 270 794" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="connection" data-edge-to="authentication" data-edge-label="connect()" data-edge-key="4" data-edge-id="connection-auth" data-composition-points="370,498;320,498;320,794;270,794" data-composition-crossover="halo" data-composition-independent="true" d="M 370 498 L 328 498 Q 320 498 320 506 L 320 786 Q 320 794 312 794 L 270 794" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 408 432 L 554 432" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mysql-connection" data-edge-to="core" data-edge-label="实现与内置" data-edge-key="4" data-edge-id="mysql-conn-core" data-composition-points="408,432;554,432" data-composition-crossover="halo" data-composition-independent="true" d="M 408 432 L 554 432" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 537 L 500 755" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="connection" data-edge-to="commands" data-edge-label="query / queryStream" data-edge-key="5" data-edge-id="connection-commands" data-composition-points="500,537;500,755" data-composition-crossover="halo" data-composition-independent="true" d="M 500 537 L 500 755" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 912 432 L 766 432" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="pgsql-connection" data-edge-to="core" data-edge-label="实现与内置" data-edge-key="5" data-edge-id="pgsql-conn-core" data-composition-points="912,432;766,432" data-composition-crossover="halo" data-composition-independent="true" d="M 912 432 L 766 432" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 630 498 L 758 498 Q 766 498 766 506 L 766 786 Q 766 794 774 794 L 790 794" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="connection" data-edge-to="control-session" data-edge-label="Querying 时 cancel()" data-edge-key="6" data-edge-id="connection-cancel" data-composition-points="630,498;766,498;766,794;790,794" data-composition-crossover="halo" data-composition-independent="true" d="M 630 498 L 758 498 Q 766 498 766 506 L 766 786 Q 766 794 774 794 L 790 794" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 146 580 L 146 528 Q 146 520 154 520 L 188 520 Q 196 520 196 512 L 196 478" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mysql-providers" data-edge-to="mysql-connection" data-edge-label="借用连接" data-edge-key="6" data-edge-id="mysql-providers-conn" data-composition-points="146,580;146,520;196,520;196,478" data-composition-crossover="halo" data-composition-independent="true" d="M 146 580 L 146 528 Q 146 520 154 520 L 188 520 Q 196 520 196 512 L 196 478" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 790 808 L 630 808" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="control-session" data-edge-to="commands" data-edge-label="KILL QUERY" data-edge-key="7" data-edge-id="control-commands" data-composition-points="790,808;630,808" data-composition-crossover="halo" data-composition-independent="true" d="M 790 808 L 630 808" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 274 478 L 274 792" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mysql-connection" data-edge-to="mysql-protocol" data-edge-label="握手与查询" data-edge-key="7" data-edge-id="mysql-conn-proto" data-composition-points="274,478;274,792" data-composition-crossover="halo" data-composition-independent="true" d="M 274 478 L 274 792" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 270 808 L 312 808 Q 320 808 320 816 L 320 1078 Q 320 1086 328 1086 L 370 1086" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="authentication" data-edge-to="packets" data-edge-label="握手 / 认证" data-edge-key="8" data-edge-id="auth-packets" data-composition-points="270,808;320,808;320,1086;370,1086" data-composition-crossover="halo" data-composition-independent="true" d="M 270 808 L 312 808 Q 320 808 320 816 L 320 1078 Q 320 1086 328 1086 L 370 1086" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 352 478 L 352 512 Q 352 520 360 520 L 394 520 Q 402 520 402 528 L 402 580" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mysql-connection" data-edge-to="mysql-cancel" data-edge-label="Querying 时 cancel()" data-edge-key="8" data-edge-id="mysql-conn-cancel" data-composition-points="352,478;352,520;402,520;402,580" data-composition-crossover="halo" data-composition-independent="true" d="M 352 478 L 352 512 Q 352 520 360 520 L 394 520 Q 402 520 402 528 L 402 580" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 847 L 500 1045" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="commands" data-edge-to="packets" data-edge-label="命令 / 结果包" data-edge-key="9" data-edge-id="commands-packets" data-composition-points="500,847;500,1045" data-composition-crossover="halo" data-composition-independent="true" d="M 500 847 L 500 1045" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 402 668 L 402 728 Q 402 736 394 736 L 376 736 Q 368 736 368 744 L 368 792" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mysql-cancel" data-edge-to="mysql-protocol" data-edge-label="KILL QUERY" data-edge-key="9" data-edge-id="mysql-cancel-proto" data-composition-points="402,668;402,736;368,736;368,792" data-composition-crossover="halo" data-composition-independent="true" d="M 402 668 L 402 728 Q 402 736 394 736 L 376 736 Q 368 736 368 744 L 368 792" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 1127 L 500 1245" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="packets" data-edge-to="transport" data-edge-label="字节流" data-edge-key="10" data-edge-id="packets-transport" data-composition-points="500,1127;500,1245" data-composition-crossover="halo" data-composition-independent="true" d="M 500 1127 L 500 1245" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 274 888 L 274 1024" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mysql-protocol" data-edge-to="mysql-server" data-edge-label="TCP / 可选 TLS" data-edge-key="10" data-edge-id="mysql-proto-server" data-composition-points="274,888;274,1024" data-composition-crossover="halo" data-composition-independent="true" d="M 274 888 L 274 1024" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 1327 L 500 1470" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="transport" data-edge-to="mysql-server" data-edge-label="TCP / 可选 TLS" data-edge-key="11" data-edge-id="transport-server" data-composition-points="500,1327;500,1470" data-composition-crossover="halo" data-composition-independent="true" d="M 500 1327 L 500 1470" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 918 580 L 918 528 Q 918 520 926 520 L 960 520 Q 968 520 968 512 L 968 478" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="pgsql-metadata" data-edge-to="pgsql-connection" data-edge-label="借用连接" data-edge-key="11" data-edge-id="pgsql-meta-conn" data-composition-points="918,580;918,520;968,520;968,478" data-composition-crossover="halo" data-composition-independent="true" d="M 918 580 L 918 528 Q 918 520 926 520 L 960 520 Q 968 520 968 512 L 968 478" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1046 478 L 1046 792" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="pgsql-connection" data-edge-to="pgsql-protocol" data-edge-label="启动与查询" data-edge-key="12" data-edge-id="pgsql-conn-proto" data-composition-points="1046,478;1046,792" data-composition-crossover="halo" data-composition-independent="true" d="M 1046 478 L 1046 792" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:13">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1124 478 L 1124 512 Q 1124 520 1132 520 L 1166 520 Q 1174 520 1174 528 L 1174 580" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="pgsql-connection" data-edge-to="pgsql-cancel" data-edge-label="Querying 时 cancel()" data-edge-key="13" data-edge-id="pgsql-conn-cancel" data-composition-points="1124,478;1124,520;1174,520;1174,580" data-composition-crossover="halo" data-composition-independent="true" d="M 1124 478 L 1124 512 Q 1124 520 1132 520 L 1166 520 Q 1174 520 1174 528 L 1174 580" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:14">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1174 668 L 1174 728 Q 1174 736 1166 736 L 1148 736 Q 1140 736 1140 744 L 1140 792" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="pgsql-cancel" data-edge-to="pgsql-protocol" data-edge-label="CancelRequest" data-edge-key="14" data-edge-id="pgsql-cancel-proto" data-composition-points="1174,668;1174,736;1140,736;1140,792" data-composition-crossover="halo" data-composition-independent="true" d="M 1174 668 L 1174 728 Q 1174 736 1166 736 L 1148 736 Q 1140 736 1140 744 L 1140 792" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:15">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1046 888 L 1046 1024" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="pgsql-protocol" data-edge-to="pgsql-server" data-edge-label="TCP / 默认 VERIFY_FULL TLS" data-edge-key="15" data-edge-id="pgsql-proto-server" data-composition-points="1046,888;1046,1024" data-composition-crossover="halo" data-composition-independent="true" d="M 1046 888 L 1046 1024" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-host" data-node-id="host" data-node-label="宿主应用" data-node-kind="external" data-node-sublabel="Worker 可选；由宿主创建与清理" data-node-tag="HAR 外" data-node-context="架构组件">
-          <title>宿主应用 · Worker 可选；由宿主创建与清理 · 架构组件 · HAR 外</title>
-          <rect x="370" y="40" width="260" height="82" rx="6" class="c-mask"/>
-          <rect x="370" y="40" width="260" height="82" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(376 46) scale(0.6875)">
+        <g id="node-host" data-node-id="host" data-node-label="宿主应用" data-node-kind="external" data-node-sublabel="Worker 可选；单 HAR 或双 HAR 隔离" data-node-tag="HAR 外" data-node-context="架构组件">
+          <title>宿主应用 · Worker 可选；单 HAR 或双 HAR 隔离 · 架构组件 · HAR 外</title>
+          <rect x="470" y="36" width="380" height="82" rx="6" class="c-mask"/>
+          <rect x="470" y="36" width="380" height="82" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(476 42) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="500" y="79" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">宿主应用</text>
-        <text x="500" y="95" class="t-muted" font-size="9" text-anchor="middle">Worker 可选；由宿主创建与清理</text>
-        <text x="500" y="114" class="t-external" font-size="7" text-anchor="middle">HAR 外</text>
+          <text data-node-label="" x="660" y="74" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">宿主应用</text>
+          <text x="660" y="91" class="t-muted" font-size="9" text-anchor="middle">Worker 可选；单 HAR 或双 HAR 隔离</text>
+          <text x="660" y="110" class="t-external" font-size="7.5" text-anchor="middle">HAR 外</text>
         </g>
 
-        <g id="node-public-api" data-node-id="public-api" data-node-label="公共入口与工厂" data-node-kind="backend" data-node-sublabel="Index.ets / MySqlDriverFactory" data-node-tag="@arkdb/mysql" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>公共入口与工厂 · Index.ets / MySqlDriverFactory · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · @arkdb/mysql</title>
-          <rect x="370" y="240" width="260" height="82" rx="6" class="c-mask"/>
-          <rect x="370" y="240" width="260" height="82" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(376 246) scale(0.6875)">
+        <g id="node-core" data-node-id="core" data-node-label="共享核心 core" data-node-kind="backend" data-node-sublabel="契约、预算、错误与日志" data-node-tag="各 HAR 分别内置；包内局部" data-node-context="共享源码模块">
+          <title>共享核心 core · 契约、预算、错误与日志 · 共享源码模块 · 各 HAR 分别内置；包内局部</title>
+          <rect x="554" y="386" width="212" height="92" rx="6" class="c-mask"/>
+          <rect x="554" y="386" width="212" height="92" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(560 392) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="500" y="279" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">公共入口与工厂</text>
-        <text x="500" y="295" class="t-muted" font-size="9" text-anchor="middle">Index.ets / MySqlDriverFactory</text>
-        <text x="500" y="314" class="t-backend" font-size="7" text-anchor="middle">@arkdb/mysql</text>
+          <text data-node-label="" x="660" y="427" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">共享核心 core</text>
+          <text x="660" y="444" class="t-muted" font-size="9" text-anchor="middle">契约、预算、错误与日志</text>
+          <text x="660" y="468" class="t-backend" font-size="7.5" text-anchor="middle">各 HAR 分别内置；包内局部</text>
         </g>
 
-        <g id="node-connection" data-node-id="connection" data-node-label="连接外观与生命周期" data-node-kind="backend" data-node-sublabel="MySqlConnection / Lifecycle" data-node-tag="mysql" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>连接外观与生命周期 · MySqlConnection / Lifecycle · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · mysql</title>
-          <rect x="370" y="445" width="260" height="92" rx="6" class="c-mask"/>
-          <rect x="370" y="445" width="260" height="92" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(376 451) scale(0.6875)">
+        <!-- MySQL Lane -->
+        <g id="node-mysql-api" data-node-id="mysql-api" data-node-label="MySQL 入口与工厂" data-node-kind="backend" data-node-sublabel="Index.ets / MySqlDriverFactory" data-node-tag="@arkdb/mysql 1.1.0" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + 内置 core">
+          <title>MySQL 入口与工厂 · Index.ets / MySqlDriverFactory · 单一 @arkdb/mysql HAR：mysql 实现 + 内置 core · @arkdb/mysql 1.1.0</title>
+          <rect x="140" y="224" width="268" height="82" rx="6" class="c-mask"/>
+          <rect x="140" y="224" width="268" height="82" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(146 230) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="500" y="489" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">连接外观与生命周期</text>
-        <text x="500" y="505" class="t-muted" font-size="9" text-anchor="middle">MySqlConnection / Lifecycle</text>
-        <text x="500" y="529" class="t-backend" font-size="7" text-anchor="middle">mysql</text>
+          <text data-node-label="" x="274" y="262" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MySQL 入口与工厂</text>
+          <text x="274" y="279" class="t-muted" font-size="9" text-anchor="middle">Index.ets / MySqlDriverFactory</text>
+          <text x="274" y="298" class="t-backend" font-size="7.5" text-anchor="middle">@arkdb/mysql 1.1.0</text>
         </g>
 
-        <g id="node-core" data-node-id="core" data-node-label="共享核心 core" data-node-kind="backend" data-node-sublabel="契约、预算、错误与失败组合" data-node-tag="共享源码；非额外安装包" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>共享核心 core · 契约、预算、错误与失败组合 · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · 共享源码；非额外安装包</title>
-          <rect x="40" y="445" width="230" height="92" rx="6" class="c-mask"/>
-          <rect x="40" y="445" width="230" height="92" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 451) scale(0.6875)">
+        <g id="node-mysql-connection" data-node-id="mysql-connection" data-node-label="MySQL 连接与命令门" data-node-kind="backend" data-node-sublabel="MySqlConnection / Lifecycle / Gate" data-node-tag="mysql / connection · execution" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + 内置 core">
+          <title>MySQL 连接与命令门 · MySqlConnection / Lifecycle / Gate · 单一 @arkdb/mysql HAR：mysql 实现 + 内置 core · mysql / connection · execution</title>
+          <rect x="140" y="386" width="268" height="92" rx="6" class="c-mask"/>
+          <rect x="140" y="386" width="268" height="92" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(146 392) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="155" y="489" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">共享核心 core</text>
-        <text x="155" y="505" class="t-muted" font-size="9" text-anchor="middle">契约、预算、错误与失败组合</text>
-        <text x="155" y="529" class="t-backend" font-size="7" text-anchor="middle">共享源码；非额外安装包</text>
+          <text data-node-label="" x="274" y="427" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MySQL 连接与命令门</text>
+          <text x="274" y="444" class="t-muted" font-size="9" text-anchor="middle">MySqlConnection / Lifecycle / Gate</text>
+          <text x="274" y="468" class="t-backend" font-size="7.5" text-anchor="middle">mysql / connection · execution</text>
         </g>
 
-        <g id="node-providers" data-node-id="providers" data-node-label="元数据与指标 Provider" data-node-kind="backend" data-node-sublabel="同一连接上的 SQL 能力" data-node-tag="mysql / metadata · metrics" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>元数据与指标 Provider · 同一连接上的 SQL 能力 · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · mysql / metadata · metrics</title>
-          <rect x="790" y="445" width="250" height="92" rx="6" class="c-mask"/>
-          <rect x="790" y="445" width="250" height="92" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(796 451) scale(0.6875)">
+        <g id="node-mysql-providers" data-node-id="mysql-providers" data-node-label="MySQL 元数据与指标" data-node-kind="backend" data-node-sublabel="借用连接读取结构与监控" data-node-tag="mysql / metadata · metrics" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + 内置 core">
+          <title>MySQL 元数据与指标 · 借用连接读取结构与监控 · 单一 @arkdb/mysql HAR：mysql 实现 + 内置 core · mysql / metadata · metrics</title>
+          <rect x="32" y="580" width="228" height="88" rx="6" class="c-mask"/>
+          <rect x="32" y="580" width="228" height="88" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(38 586) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="915" y="489" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">元数据与指标 Provider</text>
-        <text x="915" y="505" class="t-muted" font-size="9" text-anchor="middle">同一连接上的 SQL 能力</text>
-        <text x="915" y="529" class="t-backend" font-size="7" text-anchor="middle">mysql / metadata · metrics</text>
+          <text data-node-label="" x="146" y="619" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MySQL 元数据与指标</text>
+          <text x="146" y="636" class="t-muted" font-size="9" text-anchor="middle">借用连接读取结构与监控</text>
+          <text x="146" y="658" class="t-backend" font-size="7.5" text-anchor="middle">mysql / metadata · metrics</text>
         </g>
 
-        <g id="node-authentication" data-node-id="authentication" data-node-label="握手与认证" data-node-kind="security" data-node-sublabel="握手 / 插件协商 / 认证响应" data-node-tag="mysql / auth" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>握手与认证 · 握手 / 插件协商 / 认证响应 · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · mysql / auth</title>
-          <rect x="40" y="755" width="230" height="92" rx="6" class="c-mask"/>
-          <rect x="40" y="755" width="230" height="92" rx="6" class="c-security" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(46 761) scale(0.6875)">
+        <g id="node-mysql-cancel" data-node-id="mysql-cancel" data-node-label="MySQL 取消控制会话" data-node-kind="security" data-node-sublabel="独立控制连接 / KILL QUERY" data-node-tag="MySqlExecutionController" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + 内置 core">
+          <title>MySQL 取消控制会话 · 独立控制连接 / KILL QUERY · 单一 @arkdb/mysql HAR：mysql 实现 + 内置 core · MySqlExecutionController</title>
+          <rect x="288" y="580" width="228" height="88" rx="6" class="c-mask"/>
+          <rect x="288" y="580" width="228" height="88" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(294 586) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="155" y="799" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">握手与认证</text>
-        <text x="155" y="815" class="t-muted" font-size="9" text-anchor="middle">握手 / 插件协商 / 认证响应</text>
-        <text x="155" y="839" class="t-security" font-size="7" text-anchor="middle">mysql / auth</text>
+          <text data-node-label="" x="402" y="619" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MySQL 取消控制会话</text>
+          <text x="402" y="636" class="t-muted" font-size="9" text-anchor="middle">独立控制连接 / KILL QUERY</text>
+          <text x="402" y="658" class="t-security" font-size="7.5" text-anchor="middle">MySqlExecutionController</text>
         </g>
 
-        <g id="node-commands" data-node-id="commands" data-node-label="命令门与结果处理" data-node-kind="backend" data-node-sublabel="text / prepared / cursor / budgets" data-node-tag="mysql / execution · command · features" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>命令门与结果处理 · text / prepared / cursor / budgets · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · mysql / execution · command · features</title>
-          <rect x="370" y="755" width="260" height="92" rx="6" class="c-mask"/>
-          <rect x="370" y="755" width="260" height="92" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(376 761) scale(0.6875)">
+        <g id="node-mysql-protocol" data-node-id="mysql-protocol" data-node-label="MySQL 认证、协议与传输" data-node-kind="backend" data-node-sublabel="Handshake · Query/Prepared · PacketChannel · TcpTransport" data-node-tag="mysql / auth · command · protocol · transport" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + 内置 core">
+          <title>MySQL 认证、协议与传输 · Handshake · Query/Prepared · PacketChannel · TcpTransport · 单一 @arkdb/mysql HAR：mysql 实现 + 内置 core · mysql / auth · command · protocol · transport</title>
+          <rect x="92" y="792" width="364" height="96" rx="6" class="c-mask"/>
+          <rect x="92" y="792" width="364" height="96" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(98 798) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="500" y="799" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">命令门与结果处理</text>
-        <text x="500" y="815" class="t-muted" font-size="9" text-anchor="middle">text / prepared / cursor / budgets</text>
-        <text x="500" y="839" class="t-backend" font-size="7" text-anchor="middle">mysql / execution · command · features</text>
-        </g>
-
-        <g id="node-control-session" data-node-id="control-session" data-node-label="取消控制会话" data-node-kind="backend" data-node-sublabel="独立控制连接 / KILL QUERY" data-node-tag="MySqlExecutionController" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>取消控制会话 · 独立控制连接 / KILL QUERY · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · MySqlExecutionController</title>
-          <rect x="790" y="755" width="250" height="92" rx="6" class="c-mask"/>
-          <rect x="790" y="755" width="250" height="92" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(796 761) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="915" y="799" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">取消控制会话</text>
-        <text x="915" y="815" class="t-muted" font-size="9" text-anchor="middle">独立控制连接 / KILL QUERY</text>
-        <text x="915" y="839" class="t-backend" font-size="7" text-anchor="middle">MySqlExecutionController</text>
-        </g>
-
-        <g id="node-packets" data-node-id="packets" data-node-label="PacketChannel" data-node-kind="backend" data-node-sublabel="协议分帧、序号校验与重组" data-node-tag="mysql / protocol" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>PacketChannel · 协议分帧、序号校验与重组 · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · mysql / protocol</title>
-          <rect x="370" y="1045" width="260" height="82" rx="6" class="c-mask"/>
-          <rect x="370" y="1045" width="260" height="82" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(376 1051) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="500" y="1084" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PacketChannel</text>
-        <text x="500" y="1100" class="t-muted" font-size="9" text-anchor="middle">协议分帧、序号校验与重组</text>
-        <text x="500" y="1119" class="t-backend" font-size="7" text-anchor="middle">mysql / protocol</text>
-        </g>
-
-        <g id="node-transport" data-node-id="transport" data-node-label="TcpTransport" data-node-kind="backend" data-node-sublabel="@kit.NetworkKit / 有界接收缓冲" data-node-tag="mysql / transport" data-node-context="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <title>TcpTransport · @kit.NetworkKit / 有界接收缓冲 · 单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码 · mysql / transport</title>
-          <rect x="370" y="1245" width="260" height="82" rx="6" class="c-mask"/>
-          <rect x="370" y="1245" width="260" height="82" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(376 1251) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="500" y="1284" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">TcpTransport</text>
-        <text x="500" y="1300" class="t-muted" font-size="9" text-anchor="middle">@kit.NetworkKit / 有界接收缓冲</text>
-        <text x="500" y="1319" class="t-backend" font-size="7" text-anchor="middle">mysql / transport</text>
+          <text data-node-label="" x="274" y="833" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MySQL 认证、协议与传输</text>
+          <text x="274" y="851" class="t-muted" font-size="8.5" text-anchor="middle">Handshake · Query/Prepared · PacketChannel · TcpTransport</text>
+          <text x="274" y="876" class="t-backend" font-size="7.5" text-anchor="middle">mysql / auth · command · protocol · transport</text>
         </g>
 
         <g id="node-mysql-server" data-node-id="mysql-server" data-node-label="远端 MySQL" data-node-kind="database" data-node-sublabel="执行 SQL；管理服务端数据" data-node-tag="HAR 外" data-node-context="架构组件">
           <title>远端 MySQL · 执行 SQL；管理服务端数据 · 架构组件 · HAR 外</title>
-          <rect x="370" y="1470" width="260" height="82" rx="6" class="c-mask"/>
-          <rect x="370" y="1470" width="260" height="82" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(376 1476) scale(0.6875)">
+          <rect x="140" y="1024" width="268" height="82" rx="6" class="c-mask"/>
+          <rect x="140" y="1024" width="268" height="82" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(146 1030) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="500" y="1509" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">远端 MySQL</text>
-        <text x="500" y="1525" class="t-muted" font-size="9" text-anchor="middle">执行 SQL；管理服务端数据</text>
-        <text x="500" y="1544" class="t-database" font-size="7" text-anchor="middle">HAR 外</text>
+          <text data-node-label="" x="274" y="1062" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">远端 MySQL</text>
+          <text x="274" y="1079" class="t-muted" font-size="9" text-anchor="middle">执行 SQL；管理服务端数据</text>
+          <text x="274" y="1098" class="t-database" font-size="7.5" text-anchor="middle">HAR 外</text>
+        </g>
+
+        <!-- PostgreSQL Lane -->
+        <g id="node-pgsql-api" data-node-id="pgsql-api" data-node-label="PostgreSQL 入口与工厂" data-node-kind="backend" data-node-sublabel="Index.ets / PostgresDriverFactory" data-node-tag="@arkdb/postgres 1.0.0" data-node-context="单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core">
+          <title>PostgreSQL 入口与工厂 · Index.ets / PostgresDriverFactory · 单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core · @arkdb/postgres 1.0.0</title>
+          <rect x="912" y="224" width="268" height="82" rx="6" class="c-mask"/>
+          <rect x="912" y="224" width="268" height="82" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(918 230) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="1046" y="262" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL 入口与工厂</text>
+          <text x="1046" y="279" class="t-muted" font-size="9" text-anchor="middle">Index.ets / PostgresDriverFactory</text>
+          <text x="1046" y="298" class="t-backend" font-size="7.5" text-anchor="middle">@arkdb/postgres 1.0.0</text>
+        </g>
+
+        <g id="node-pgsql-connection" data-node-id="pgsql-connection" data-node-label="PostgreSQL 连接与命令门" data-node-kind="backend" data-node-sublabel="PostgresConnection / Lifecycle / Gate" data-node-tag="pgsql / connection · execution" data-node-context="单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core">
+          <title>PostgreSQL 连接与命令门 · PostgresConnection / Lifecycle / Gate · 单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core · pgsql / connection · execution</title>
+          <rect x="912" y="386" width="268" height="92" rx="6" class="c-mask"/>
+          <rect x="912" y="386" width="268" height="92" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(918 392) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="1046" y="427" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL 连接与命令门</text>
+          <text x="1046" y="444" class="t-muted" font-size="9" text-anchor="middle">PostgresConnection / Lifecycle / Gate</text>
+          <text x="1046" y="468" class="t-backend" font-size="7.5" text-anchor="middle">pgsql / connection · execution</text>
+        </g>
+
+        <g id="node-pgsql-metadata" data-node-id="pgsql-metadata" data-node-label="PostgreSQL 元数据" data-node-kind="backend" data-node-sublabel="pg_catalog 查询；无服务器指标" data-node-tag="pgsql / metadata" data-node-context="单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core">
+          <title>PostgreSQL 元数据 · pg_catalog 查询；无服务器指标 · 单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core · pgsql / metadata</title>
+          <rect x="804" y="580" width="228" height="88" rx="6" class="c-mask"/>
+          <rect x="804" y="580" width="228" height="88" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(810 586) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="918" y="619" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL 元数据</text>
+          <text x="918" y="636" class="t-muted" font-size="9" text-anchor="middle">pg_catalog 查询；无服务器指标</text>
+          <text x="918" y="658" class="t-backend" font-size="7.5" text-anchor="middle">pgsql / metadata</text>
+        </g>
+
+        <g id="node-pgsql-cancel" data-node-id="pgsql-cancel" data-node-label="PostgreSQL 取消请求" data-node-kind="security" data-node-sublabel="独立 TCP/TLS · CancelRequest" data-node-tag="PostgresExecutionController" data-node-context="单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core">
+          <title>PostgreSQL 取消请求 · 独立 TCP/TLS · CancelRequest · 单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core · PostgresExecutionController</title>
+          <rect x="1060" y="580" width="228" height="88" rx="6" class="c-mask"/>
+          <rect x="1060" y="580" width="228" height="88" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1066 586) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" x="1174" y="619" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL 取消请求</text>
+          <text x="1174" y="636" class="t-muted" font-size="9" text-anchor="middle">独立 TCP/TLS · CancelRequest</text>
+          <text x="1174" y="658" class="t-security" font-size="7.5" text-anchor="middle">PostgresExecutionController</text>
+        </g>
+
+        <g id="node-pgsql-protocol" data-node-id="pgsql-protocol" data-node-label="PostgreSQL 启动、协议与传输" data-node-kind="backend" data-node-sublabel="SCRAM/MD5 · Simple/Extended · MessageChannel · TcpTransport" data-node-tag="pgsql / auth · command · protocol · transport" data-node-context="单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core">
+          <title>PostgreSQL 启动、协议与传输 · SCRAM/MD5 · Simple/Extended · MessageChannel · TcpTransport · 单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core · pgsql / auth · command · protocol · transport</title>
+          <rect x="864" y="792" width="364" height="96" rx="6" class="c-mask"/>
+          <rect x="864" y="792" width="364" height="96" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(870 798) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="1046" y="833" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL 启动、协议与传输</text>
+          <text x="1046" y="851" class="t-muted" font-size="8.5" text-anchor="middle">SCRAM/MD5 · Simple/Extended · MessageChannel · TcpTransport</text>
+          <text x="1046" y="876" class="t-backend" font-size="7.5" text-anchor="middle">pgsql / auth · command · protocol · transport</text>
+        </g>
+
+        <g id="node-pgsql-server" data-node-id="pgsql-server" data-node-label="远端 PostgreSQL" data-node-kind="database" data-node-sublabel="执行 SQL；管理服务端数据" data-node-tag="HAR 外" data-node-context="架构组件">
+          <title>远端 PostgreSQL · 执行 SQL；管理服务端数据 · 架构组件 · HAR 外</title>
+          <rect x="912" y="1024" width="268" height="82" rx="6" class="c-mask"/>
+          <rect x="912" y="1024" width="268" height="82" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(918 1030) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" x="1046" y="1062" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">远端 PostgreSQL</text>
+          <text x="1046" y="1079" class="t-muted" font-size="9" text-anchor="middle">执行 SQL；管理服务端数据</text>
+          <text x="1046" y="1098" class="t-database" font-size="7.5" text-anchor="middle">HAR 外</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-edge-from="host" data-edge-to="public-api" data-edge-label="公共 API" data-edge-key="0" data-edge-id="host-api">
-          <rect x="445.6" y="174" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="469.8" y="184" class="t-edge-emphasis" font-size="8" text-anchor="middle">公共 API</text>
+        <g data-edge-from="host" data-edge-to="mysql-api" data-edge-label="@arkdb/mysql 公共 API" data-edge-key="0" data-edge-id="host-mysql-api">
+          <rect x="336" y="140" width="124" height="15" rx="3" class="c-mask"/>
+          <text x="398" y="151" class="t-edge-emphasis" font-size="8" text-anchor="middle">@arkdb/mysql 公共 API</text>
         </g>
-        <g data-edge-from="public-api" data-edge-to="connection" data-edge-label="创建连接" data-edge-key="1" data-edge-id="api-connection">
-          <rect x="445.6" y="376.5" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="469.8" y="386.5" class="t-edge-emphasis" font-size="8" text-anchor="middle">创建连接</text>
+        <g data-edge-from="host" data-edge-to="pgsql-api" data-edge-label="@arkdb/postgres 公共 API" data-edge-key="1" data-edge-id="host-pgsql-api">
+          <rect x="850" y="140" width="144" height="15" rx="3" class="c-mask"/>
+          <text x="922" y="151" class="t-edge-emphasis" font-size="8" text-anchor="middle">@arkdb/postgres 公共 API</text>
         </g>
-        <g data-edge-from="connection" data-edge-to="core" data-edge-label="实现与复用" data-edge-key="2" data-edge-id="connection-core">
-          <rect x="291" y="464" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="320" y="474" class="t-edge-dashed" font-size="8" text-anchor="middle">实现与复用</text>
+        <g data-edge-from="mysql-api" data-edge-to="mysql-connection" data-edge-label="创建连接" data-edge-key="2" data-edge-id="mysql-api-conn">
+          <rect x="246" y="338" width="56" height="15" rx="3" class="c-mask"/>
+          <text x="274" y="349" class="t-edge-emphasis" font-size="8" text-anchor="middle">创建连接</text>
         </g>
-        <g data-edge-from="providers" data-edge-to="connection" data-edge-label="query / queryStream" data-edge-key="3" data-edge-id="providers-connection">
-          <rect x="659.4" y="464" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="710" y="474" class="t-edge-default" font-size="8" text-anchor="middle">query / queryStream</text>
+        <g data-edge-from="pgsql-api" data-edge-to="pgsql-connection" data-edge-label="创建连接" data-edge-key="3" data-edge-id="pgsql-api-conn">
+          <rect x="1018" y="338" width="56" height="15" rx="3" class="c-mask"/>
+          <text x="1046" y="349" class="t-edge-emphasis" font-size="8" text-anchor="middle">创建连接</text>
         </g>
-        <g data-edge-from="connection" data-edge-to="authentication" data-edge-label="connect()" data-edge-key="4" data-edge-id="connection-auth">
-          <rect x="293.4" y="626" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="320" y="636" class="t-edge-security" font-size="8" text-anchor="middle">connect()</text>
+        <g data-edge-from="mysql-connection" data-edge-to="core" data-edge-label="实现与内置" data-edge-key="4" data-edge-id="mysql-conn-core">
+          <rect x="448" y="408" width="66" height="15" rx="3" class="c-mask"/>
+          <text x="481" y="419" class="t-edge-dashed" font-size="8" text-anchor="middle">实现与内置</text>
         </g>
-        <g data-edge-from="connection" data-edge-to="commands" data-edge-label="query / queryStream" data-edge-key="5" data-edge-id="connection-commands">
-          <rect x="392.79999999999995" y="639" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="443.4" y="649" class="t-edge-emphasis" font-size="8" text-anchor="middle">query / queryStream</text>
+        <g data-edge-from="pgsql-connection" data-edge-to="core" data-edge-label="实现与内置" data-edge-key="5" data-edge-id="pgsql-conn-core">
+          <rect x="806" y="408" width="66" height="15" rx="3" class="c-mask"/>
+          <text x="839" y="419" class="t-edge-dashed" font-size="8" text-anchor="middle">实现与内置</text>
         </g>
-        <g data-edge-from="connection" data-edge-to="control-session" data-edge-label="Querying 时 cancel()" data-edge-key="6" data-edge-id="connection-cancel">
-          <rect x="713" y="626" width="106" height="14" rx="3" class="c-mask"/>
-          <text x="766" y="636" class="t-edge-default" font-size="8" text-anchor="middle">Querying 时 cancel()</text>
+        <g data-edge-from="mysql-providers" data-edge-to="mysql-connection" data-edge-label="借用连接" data-edge-key="6" data-edge-id="mysql-providers-conn">
+          <rect x="118" y="534" width="56" height="15" rx="3" class="c-mask"/>
+          <text x="146" y="545" class="t-edge-default" font-size="8" text-anchor="middle">借用连接</text>
         </g>
-        <g data-edge-from="control-session" data-edge-to="commands" data-edge-label="KILL QUERY" data-edge-key="7" data-edge-id="control-commands">
-          <rect x="681" y="788" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="710" y="798" class="t-edge-default" font-size="8" text-anchor="middle">KILL QUERY</text>
+        <g data-edge-from="mysql-connection" data-edge-to="mysql-protocol" data-edge-label="握手与查询" data-edge-key="7" data-edge-id="mysql-conn-proto">
+          <rect x="242" y="720" width="64" height="15" rx="3" class="c-mask"/>
+          <text x="274" y="731" class="t-edge-emphasis" font-size="8" text-anchor="middle">握手与查询</text>
         </g>
-        <g data-edge-from="authentication" data-edge-to="packets" data-edge-label="握手 / 认证" data-edge-key="8" data-edge-id="auth-packets">
-          <rect x="288.6" y="927" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="320" y="937" class="t-edge-security" font-size="8" text-anchor="middle">握手 / 认证</text>
+        <g data-edge-from="mysql-connection" data-edge-to="mysql-cancel" data-edge-label="Querying 时 cancel()" data-edge-key="8" data-edge-id="mysql-conn-cancel">
+          <rect x="348" y="534" width="108" height="15" rx="3" class="c-mask"/>
+          <text x="402" y="545" class="t-edge-security" font-size="8" text-anchor="middle">Querying 时 cancel()</text>
         </g>
-        <g data-edge-from="commands" data-edge-to="packets" data-edge-label="命令 / 结果包" data-edge-key="9" data-edge-id="commands-packets">
-          <rect x="421.6" y="939" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="457.8" y="949" class="t-edge-emphasis" font-size="8" text-anchor="middle">命令 / 结果包</text>
+        <g data-edge-from="mysql-cancel" data-edge-to="mysql-protocol" data-edge-label="KILL QUERY" data-edge-key="9" data-edge-id="mysql-cancel-proto">
+          <rect x="366" y="704" width="68" height="15" rx="3" class="c-mask"/>
+          <text x="400" y="715" class="t-edge-security" font-size="8" text-anchor="middle">KILL QUERY</text>
         </g>
-        <g data-edge-from="packets" data-edge-to="transport" data-edge-label="字节流" data-edge-key="10" data-edge-id="packets-transport">
-          <rect x="455.20000000000005" y="1179" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="474.6" y="1189" class="t-edge-emphasis" font-size="8" text-anchor="middle">字节流</text>
+        <g data-edge-from="mysql-protocol" data-edge-to="mysql-server" data-edge-label="TCP / 可选 TLS" data-edge-key="10" data-edge-id="mysql-proto-server">
+          <rect x="230" y="974" width="88" height="15" rx="3" class="c-mask"/>
+          <text x="274" y="985" class="t-edge-emphasis" font-size="8" text-anchor="middle">TCP / 可选 TLS</text>
         </g>
-        <g data-edge-from="transport" data-edge-to="mysql-server" data-edge-label="TCP / 可选 TLS" data-edge-key="11" data-edge-id="transport-server">
-          <rect x="416.79999999999995" y="1391.5" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="455.4" y="1401.5" class="t-edge-emphasis" font-size="8" text-anchor="middle">TCP / 可选 TLS</text>
+        <g data-edge-from="pgsql-metadata" data-edge-to="pgsql-connection" data-edge-label="借用连接" data-edge-key="11" data-edge-id="pgsql-meta-conn">
+          <rect x="890" y="534" width="56" height="15" rx="3" class="c-mask"/>
+          <text x="918" y="545" class="t-edge-default" font-size="8" text-anchor="middle">借用连接</text>
+        </g>
+        <g data-edge-from="pgsql-connection" data-edge-to="pgsql-protocol" data-edge-label="启动与查询" data-edge-key="12" data-edge-id="pgsql-conn-proto">
+          <rect x="1014" y="720" width="64" height="15" rx="3" class="c-mask"/>
+          <text x="1046" y="731" class="t-edge-emphasis" font-size="8" text-anchor="middle">启动与查询</text>
+        </g>
+        <g data-edge-from="pgsql-connection" data-edge-to="pgsql-cancel" data-edge-label="Querying 时 cancel()" data-edge-key="13" data-edge-id="pgsql-conn-cancel">
+          <rect x="1120" y="534" width="108" height="15" rx="3" class="c-mask"/>
+          <text x="1174" y="545" class="t-edge-security" font-size="8" text-anchor="middle">Querying 时 cancel()</text>
+        </g>
+        <g data-edge-from="pgsql-cancel" data-edge-to="pgsql-protocol" data-edge-label="CancelRequest" data-edge-key="14" data-edge-id="pgsql-cancel-proto">
+          <rect x="1132" y="704" width="84" height="15" rx="3" class="c-mask"/>
+          <text x="1174" y="715" class="t-edge-security" font-size="8" text-anchor="middle">CancelRequest</text>
+        </g>
+        <g data-edge-from="pgsql-protocol" data-edge-to="pgsql-server" data-edge-label="TCP / 默认 VERIFY_FULL TLS" data-edge-key="15" data-edge-id="pgsql-proto-server">
+          <rect x="970" y="974" width="152" height="15" rx="3" class="c-mask"/>
+          <text x="1046" y="985" class="t-edge-emphasis" font-size="8" text-anchor="middle">TCP / 默认 VERIFY_FULL TLS</text>
         </g>
 
-        <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码">
-          <rect data-graph-role="structural-frame-label-mask" x="16" y="220" width="274.59999999999997" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="20" y="233" class="t-cloud" font-size="9" font-weight="600">单一 @arkdb/mysql HAR：mysql 实现 + core 共享源码</text>
+        <!-- Boundary labels -->
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="单一 @arkdb/mysql HAR：mysql 实现 + 内置 core">
+          <rect data-graph-role="structural-frame-label-mask" x="24" y="184" width="260" height="17" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="28" y="196" class="t-cloud" font-size="9" font-weight="600">单一 @arkdb/mysql HAR：mysql 实现 + 内置 core</text>
+        </g>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core">
+          <rect data-graph-role="structural-frame-label-mask" x="796" y="184" width="276" height="17" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="800" y="196" class="t-cloud" font-size="9" font-weight="600">单一 @arkdb/postgres HAR：pgsql 实现 + 内置 core</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="1584" class="t-primary" font-size="12" font-weight="650">图例</text>
-          <g data-legend-semantic-kind="backend" data-legend-x="40" data-legend-baseline="1604" data-legend-width="113">
-            <rect x="40" y="1595" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="62" y="1604" class="t-muted" font-size="10" font-weight="500">ArkTS 驱动模块</text>
+          <text x="40" y="1164" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="backend" data-legend-x="40" data-legend-baseline="1186" data-legend-width="135">
+            <rect x="40" y="1177" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="62" y="1186" class="t-muted" font-size="10" font-weight="500">ArkTS 驱动与核心模块</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-x="175" data-legend-baseline="1604" data-legend-width="93">
-            <rect x="175" y="1595" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="197" y="1604" class="t-muted" font-size="10" font-weight="500">远端数据库</text>
+          <g data-legend-semantic-kind="security" data-legend-x="200" data-legend-baseline="1186" data-legend-width="115">
+            <rect x="200" y="1177" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="222" y="1186" class="t-muted" font-size="10" font-weight="500">独立取消控制路径</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-x="290" data-legend-baseline="1604" data-legend-width="93">
-            <rect x="290" y="1595" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="312" y="1604" class="t-muted" font-size="10" font-weight="500">握手与认证</text>
+          <g data-legend-semantic-kind="database" data-legend-x="340" data-legend-baseline="1186" data-legend-width="95">
+            <rect x="340" y="1177" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="362" y="1186" class="t-muted" font-size="10" font-weight="500">远端数据库</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-x="405" data-legend-baseline="1604" data-legend-width="83">
-            <rect x="405" y="1595" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="427" y="1604" class="t-muted" font-size="10" font-weight="500">宿主应用</text>
+          <g data-legend-semantic-kind="external" data-legend-x="460" data-legend-baseline="1186" data-legend-width="85">
+            <rect x="460" y="1177" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="482" y="1186" class="t-muted" font-size="10" font-weight="500">宿主应用</text>
           </g>
         </g>
       </svg>

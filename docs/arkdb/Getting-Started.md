@@ -1,6 +1,6 @@
 # 下载与快速接入
 
-本页以 `@arkdb/mysql` 1.1.0 为例，将驱动加入已有的 HarmonyOS Stage 项目。目标环境为 HarmonyOS 6.1.1 / API 24，设备类型为 tablet 或 2in1。
+本页以 `@arkdb/mysql` 1.1.0 为例，将驱动加入已有的 HarmonyOS Stage 项目。目标环境为 HarmonyOS 6.1.1 / API 24，设备类型为 tablet 或 2in1。需要接入 PostgreSQL 请阅读 [PostgreSQL 下载与快速接入](PostgreSQL-Getting-Started.md)。
 
 只安装 HAR 即可，不需要克隆 ArkDB、安装它的 npm 依赖或准备 OHPM 发布账号。版本和支持范围见[兼容性与升级](Compatibility-and-Upgrading.md)。
 

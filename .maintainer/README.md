@@ -31,11 +31,11 @@ ArkDB 手册使用同样的文件和导航规则，图片放在 `docs\arkdb\asse
 
 `site\docs`、`site\arkdb` 和 `.build` 都是生成内容，不提交 Git。
 
-ArkDB 的接口与支持边界应对照上游公共 `mysql\Index.ets`、包指南和实际 Release 更新。下载示例可固定到真实发布的版本，但不要把工程预览写成生产认证，或把尚未实现的驱动、参数绑定、连接池和托管 Worker 写成可用功能。
+ArkDB 的接口与支持边界应对照上游公共 `mysql\Index.ets`、`pgsql\Index.ets`、包指南和实际 Release 更新。下载示例可固定到真实发布的版本，但不要把工程预览写成生产认证，或把尚未实现的驱动、服务器指标（PostgreSQL）、连接池和托管 Worker 写成可用功能。
 
-ArkDB 开发者手册是面向应用开发者的公开文档。正文应优先回答如何安装、如何调用、返回什么以及失败后如何处理；不罗列与当前 MySQL 包无关的未支持数据库，不展示原始提交哈希、内部测试数量、发布证据、分支状态或旧页面迁移说明。源码链接使用对应的版本标签，例如 `mysql-v1.1.0`；提交级校验、发行门禁和历史兼容证据保留在维护者文档、测试 fixture 或上游发布说明中。
+ArkDB 开发者手册按驱动划分独立章节（`MySQL 驱动`、`PostgreSQL 驱动`），便于未来新增其他驱动时各自维护指南与参考页；公共入门、Worker/双 HAR 共存、故障排查与源码构建放在共享章节中。正文应优先回答如何安装、如何调用、返回什么以及失败后如何处理；不罗列未支持数据库，不展示原始提交哈希、内部测试数量、发布证据、分支状态或旧页面迁移说明。源码链接使用对应的版本标签，例如 `mysql-v1.1.0` 和 `pgsql-v1.0.0`；提交级校验、发行门禁和历史兼容证据保留在维护者文档、测试 fixture 或上游发布说明中。
 
-`docs\arkdb\Architecture.md` 与 `docs\arkdb\assets\arkdb-architecture.svg` 共同维护实现导读。图中的源码职责与调用关系要对照同一个 ArkDB 版本；正文使用版本标签链接，SVG 和 Viewer 的内部来源元数据继续锁定该标签解析出的提交。自包含、无脚本的 SVG 仍同时复制到网站和 Wiki，供打印和无脚本阅读使用。
+`docs\arkdb\Architecture.md` 与 `docs\arkdb\assets\arkdb-architecture.svg` 共同维护双驱动实现导读。图中的源码职责与调用关系要对照真实源码版本；正文使用版本标签链接（`mysql-v1.1.0`、`pgsql-v1.0.0`），SVG 和 Viewer 的内部来源元数据锁定该标签解析出的提交。自包含、无脚本的 SVG 仍同时复制到网站和 Wiki，供打印和无脚本阅读使用。
 
 静态图不保留 `tabindex`、按钮角色、交互状态 ARIA 或可点击的悬停提示，仍保留图和节点的描述。小字号标签与实际合成背景的对比度至少为 `4.5:1`，自动与显式浅深色都要满足；`test_arkdb_manual.py` 检查这些约束。
 
@@ -43,7 +43,7 @@ ArkDB 开发者手册是面向应用开发者的公开文档。正文应优先�
 
 交互运行时基于 Archify 3.0.1 生成文件，原始 HTML 的 SHA-256 为 `b4cc8b69093463ed7a45e51f74108ef0de253a538417cf3fbce66d8a3c984a33`。仓库保留 Archify MIT 和 JetBrains Mono OFL 许可，不依赖本机 Skill 或在线资源来构建。更新运行时需复查 CSP、精确脚本白名单和交互功能；导出的 SVG 仍须清除交互控件。交互页与本站共用主题键，支持跟随系统、浅色、深色及同源页面同步。
 
-当前手册以 MySQL 1.1.0 为准。`tests\fixtures\arkdb-mysql-1.1.0-examples.json` 保存从实际发布 HAR 提取的八个包指南示例，以及 HAR、包指南摘要和源码提交。`test_arkdb_manual.py` 比对手册中的 ArkTS 示例，并检查旧页面、章节链接和站内导航。更新示例时先核对对应发行包，不把仅存在于开发分支的接口写进已发布版本的用法。
+当前手册以 MySQL 1.1.0 与 PostgreSQL 1.0.0 为准。`tests\fixtures\arkdb-mysql-1.1.0-examples.json` 保存从 MySQL 1.1.0 发布包提取的八个包指南示例，`tests\fixtures\arkdb-postgres-1.0.0-examples.json` 保存 PostgreSQL 1.0.0 包指南的三个示例及源码提交。`test_arkdb_manual.py` 比对手册中的 ArkTS 示例，并检查旧页面、章节链接和站内导航。更新示例时先核对对应发行包，不把仅存在于开发分支的接口写进已发布版本的用法。
 
 在现有主题页新增的手册自编示例，在代码块前一行使用 Markdown 隐藏引用注释 `[//]: # (arkdb-example: 标识)`，并登记到 `test_arkdb_manual.py` 的页面映射中；它们与上述发行包原文分别检查，不覆盖发行来源 fixture。不要改用 HTML 注释，当前渲染器禁用 HTML，会将其作为文字展示。连接设置、调用参数、共享模块文件名、前置步骤、连接所有权和预期结果必须明确。新增操作示例仍应使用对应已发布 HAR 的公共接口，不能将 Python 文档检查通过说成 ArkTS 编译或 HarmonyOS 实机验证通过。
 
