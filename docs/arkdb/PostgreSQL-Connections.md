@@ -43,7 +43,7 @@
 
 - 如果服务器对 `SSLRequest` 回复拒绝（`N`），驱动直接抛出 `ArkDbErrorKind.Tls`（`nativeCode = 'SSL_NOT_SUPPORTED'`），不会静默降级为明文。
 - 如果服务器在 TLS 握手前返回错误响应（`E`），驱动抛出 `ArkDbErrorKind.Tls`（`nativeCode = 'SSL_PRE_TLS_ERROR'`）。
-- 如果证书主机名（SAN/CN）与 `host` 不匹配，驱动抛出 `ArkDbErrorKind.Tls`，并将 `nativeCode` 设为 `'TLS_HOSTNAME_MISMATCH'`。
+- 在 `VERIFY_FULL` 模式下，如果证书主机名（SAN/CN）与 `host` 不匹配，驱动抛出 `ArkDbErrorKind.Tls`，并将 `nativeCode` 设为 `'TLS_HOSTNAME_MISMATCH'`。
 - TCP/TLS 传输和证书文件读取失败会保留平台错误码到 `nativeCode`（数值码同时保留在 `code`）。
 
 使用私有 CA 时设置 `config.ssl.caCertPath`；使用双向 TLS 时，`clientCertPath` 与 `clientKeyPath` 必须成对配置，否则 `validate()` 会返回校验错误。`tlsVersions` 仅接受 `'TLSv1.2'` 和 `'TLSv1.3'`。所有证书文件都必须位于 HarmonyOS 应用进程可读路径内。

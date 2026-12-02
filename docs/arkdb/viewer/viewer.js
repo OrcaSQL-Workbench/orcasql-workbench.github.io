@@ -2420,13 +2420,25 @@ var Archify = {};
           evidence.hidden = true;
           return;
         }
-        repositoryLink.textContent = repository.label + ' @ ' + repository.shortRevision;
-        if (repository.href) {
-          repositoryLink.href = repository.href;
-          repositoryLink.setAttribute('aria-label', viewerText('viewer.passport.repository.open', { revision: repository.shortRevision }));
+        var revisions = [];
+        sources.forEach(function (source) {
+          var rev = source.revision || repository.shortRevision || '';
+          if (rev && revisions.indexOf(rev) === -1) revisions.push(rev);
+        });
+        var revisionSummary = revisions.length ? revisions.join(' / ') : (repository.shortRevision || '');
+        repositoryLink.textContent = revisionSummary
+          ? repository.label + ' @ ' + revisionSummary
+          : repository.label;
+        var repositoryHref = revisions.length === 1 && repository.url
+          ? repository.url + '/tree/' + revisions[0]
+          : (revisions.length > 1 && repository.url ? repository.url : repository.href);
+        if (repositoryHref) {
+          repositoryLink.href = repositoryHref;
+          repositoryLink.setAttribute('aria-label', viewerText('viewer.passport.repository.open', { revision: revisionSummary }));
         }
         evidence.title = viewerText('viewer.passport.verificationScope');
         sources.forEach(function (source) {
+          var sourceRevision = source.revision || repository.shortRevision || '';
           var link = document.createElement(source.href ? 'a' : 'div');
           link.className = 'semantic-passport-source';
           if (source.href) {
@@ -2434,7 +2446,7 @@ var Archify = {};
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
             link.referrerPolicy = 'no-referrer';
-            link.setAttribute('aria-label', viewerText('viewer.passport.source.open', { path: source.path, revision: repository.shortRevision }));
+            link.setAttribute('aria-label', viewerText('viewer.passport.source.open', { path: source.path, revision: sourceRevision }));
           }
           var name = document.createElement('strong');
           name.textContent = source.label || source.path.split('/').pop() || source.path;
@@ -2443,7 +2455,7 @@ var Archify = {};
             ? 'L' + source.line + (source.endLine && source.endLine !== source.line ? '–' + source.endLine : '') + (source.href ? ' ↗' : '')
             : source.href ? viewerText('viewer.passport.source.openLink') : '';
           var sourcePath = document.createElement('small');
-          sourcePath.textContent = source.path;
+          sourcePath.textContent = sourceRevision ? sourceRevision + ' · ' + source.path : source.path;
           link.appendChild(name);
           link.appendChild(location);
           link.appendChild(sourcePath);
@@ -6016,7 +6028,7 @@ var Archify = {};
         var type = semanticType(node);
         var sources = Archify.sourceEvidence.node(id);
         var sourceSearch = sources.map(function (source) {
-          return [source.path, source.label, source.line, source.endLine].filter(Boolean).join(' ');
+          return [source.revision, source.path, source.label, source.line, source.endLine].filter(Boolean).join(' ');
         }).join(' ');
         return {
           id: id,

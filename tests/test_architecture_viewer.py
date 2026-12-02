@@ -138,6 +138,7 @@ class ArchitectureViewerTests(unittest.TestCase):
                 total_refs += 1
                 match = re.search(r"/blob/(mysql-v1\.1\.0|pgsql-v1\.0\.0)/", source["href"])
                 self.assertIsNotNone(match, f"Unexpected release tag in viewer source link: {source['href']}")
+                self.assertEqual(source.get("revision"), match[1], f"Missing or mismatched revision tag on {source['path']}")
                 tags_seen.add(match[1])
                 self.assertNotIn(repository["revision"], source["href"])
                 expected_suffix = f"/{source['path']}#L{source['line']}-L{source['endLine']}"

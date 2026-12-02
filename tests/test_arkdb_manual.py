@@ -191,6 +191,9 @@ class ArkDbManualTests(unittest.TestCase):
         self.assertIn("随后尝试回滚并让 `run()` 抛错", architecture)
 
     def test_postgres_lifecycle_and_api_boundaries_are_explicit(self):
+        pg_fixture = json.loads((FIXTURES / "arkdb-postgres-1.0.0-examples.json").read_text(encoding="utf-8"))
+        self.assertRegex(pg_fixture.get("harSha256", ""), r"^[0-9a-f]{64}$")
+
         connections = self.documentation.source.joinpath(
             "PostgreSQL-Connections.md").read_text(encoding="utf-8")
         self.assertIn("VERIFY_FULL", connections)
@@ -199,6 +202,13 @@ class ArkDbManualTests(unittest.TestCase):
         self.assertIn("SET search_path", connections)
         self.assertIn("$user", connections)
         self.assertIn("重新连接", connections)
+        self.assertIn("在 `VERIFY_FULL` 模式下，如果证书主机名（SAN/CN）与 `host` 不匹配", connections)
+
+        architecture = self.documentation.source.joinpath(
+            "Architecture.md").read_text(encoding="utf-8")
+        self.assertIn("`REQUIRED` 仅加密不校验服务端身份", architecture)
+        self.assertIn("`VERIFY_CA` 校验证书链", architecture)
+        self.assertIn("`VERIFY_FULL` 同时校验主机名", architecture)
 
         queries = self.documentation.source.joinpath(
             "PostgreSQL-Queries-and-Streaming.md").read_text(encoding="utf-8")

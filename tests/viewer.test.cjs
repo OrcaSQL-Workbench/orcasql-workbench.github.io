@@ -225,3 +225,82 @@ test("failed viewer cannot re-enter presentation through its public controls", (
   assert.equal(context.Archify.presentation.toggle(), false);
   assert.equal(state.root.getAttribute("data-present"), null);
 });
+
+test("source evidence renders per-source release tags for single-tag and mixed-tag nodes", () => {
+  const match = runtime.match(/function renderSourceEvidence\(id\) \{[\s\S]*?\n\s*evidence\.hidden = false;\r?\n\s*\}/);
+  assert.ok(match, "renderSourceEvidence must be present in viewer.js");
+  const payload = {
+    repository: {
+      url: "https://github.com/OrcaSQL-Workbench/ArkDB",
+      shortRevision: "pgsql-v1.0.0",
+      label: "OrcaSQL-Workbench/ArkDB",
+      href: "https://github.com/OrcaSQL-Workbench/ArkDB/tree/pgsql-v1.0.0",
+    },
+    nodes: {
+      "mysql-api": [
+        {
+          path: "mysql/Index.ets",
+          line: 1,
+          endLine: 110,
+          revision: "mysql-v1.1.0",
+          label: "MySQL entry",
+          href: "https://github.com/OrcaSQL-Workbench/ArkDB/blob/mysql-v1.1.0/mysql/Index.ets#L1-L110",
+        },
+      ],
+      host: [
+        {
+          path: "examples/mysql-client/entry/src/main/ets/pages/Index.ets",
+          line: 52,
+          endLine: 83,
+          revision: "mysql-v1.1.0",
+          label: "MySQL sample",
+          href: "https://github.com/OrcaSQL-Workbench/ArkDB/blob/mysql-v1.1.0/examples/mysql-client/entry/src/main/ets/pages/Index.ets#L52-L83",
+        },
+        {
+          path: "examples/postgres-client/entry/src/main/ets/workers/postgres.worker.ets",
+          line: 1,
+          endLine: 40,
+          revision: "pgsql-v1.0.0",
+          label: "PostgreSQL sample",
+          href: "https://github.com/OrcaSQL-Workbench/ArkDB/blob/pgsql-v1.0.0/examples/postgres-client/entry/src/main/ets/workers/postgres.worker.ets#L1-L40",
+        },
+      ],
+    },
+  };
+  const evidence = element();
+  const evidenceLinks = element();
+  const repositoryLink = element();
+  const context = {
+    evidence,
+    evidenceLinks,
+    repositoryLink,
+    Archify: {
+      sourceEvidence: {
+        repository: () => payload.repository,
+        node: id => payload.nodes[id] ?? [],
+      },
+    },
+    document: { createElement: () => element() },
+    viewerText: (key, vars = {}) => `${key}:${JSON.stringify(vars)}`,
+  };
+  vm.runInNewContext(match[0], context, { filename: "viewer/source-evidence", timeout: 1000 });
+
+  context.renderSourceEvidence("mysql-api");
+  assert.equal(repositoryLink.textContent, "OrcaSQL-Workbench/ArkDB @ mysql-v1.1.0");
+  assert.equal(repositoryLink.href, "https://github.com/OrcaSQL-Workbench/ArkDB/tree/mysql-v1.1.0");
+  assert.match(repositoryLink.getAttribute("aria-label"), /mysql-v1\.1\.0/);
+  assert.equal(evidenceLinks.children.length, 1);
+  assert.match(evidenceLinks.children[0].getAttribute("aria-label"), /mysql-v1\.1\.0/);
+  assert.equal(evidenceLinks.children[0].children[2].textContent, "mysql-v1.1.0 · mysql/Index.ets");
+
+  evidenceLinks.children.length = 0;
+  context.renderSourceEvidence("host");
+  assert.equal(repositoryLink.textContent, "OrcaSQL-Workbench/ArkDB @ mysql-v1.1.0 / pgsql-v1.0.0");
+  assert.equal(repositoryLink.href, "https://github.com/OrcaSQL-Workbench/ArkDB");
+  assert.match(repositoryLink.getAttribute("aria-label"), /mysql-v1\.1\.0 \/ pgsql-v1\.0\.0/);
+  assert.equal(evidenceLinks.children.length, 2);
+  assert.match(evidenceLinks.children[0].getAttribute("aria-label"), /mysql-v1\.1\.0/);
+  assert.match(evidenceLinks.children[0].children[2].textContent, /^mysql-v1\.1\.0 · /);
+  assert.match(evidenceLinks.children[1].getAttribute("aria-label"), /pgsql-v1\.0\.0/);
+  assert.match(evidenceLinks.children[1].children[2].textContent, /^pgsql-v1\.0\.0 · /);
+});
