@@ -48,7 +48,7 @@ ArkDB 是 HarmonyOS 应用中的原生 ArkTS 数据库驱动集合，目前包�
 两个驱动的工厂方法（`MySqlDriverFactory.create()` / `createConnection()` 与 `PostgresDriverFactory.create()`）都只创建连接对象并快照配置，真正的网络操作从 `connect()` 开始，并由 `ConnectionDeadline` 为整个建连过程共享同一个剩余时间预算。
 
 - **MySQL**：读取服务器初始握手包，取得能力、认证插件和连接 ID；需要 TLS 时发送 `SSLRequest` 并在原地升级 TCP socket，随后完成认证响应与字符集、默认库、自动提交及可选会话参数初始化。
-- **PostgreSQL**：当 `ssl.mode !== DISABLED`（默认 `VERIFY_FULL`）时，先发送 `SSLRequest` 并等待服务端单字节回复（仅 `S` 允许升级，不会静默降级），升级并校验证书链与主机名后再发送 `StartupMessage`（含 `client_encoding = UTF8`），完成 `SCRAM-SHA-256`、`MD5` 或显式启用的明文认证，接收 `ParameterStatus`、`BackendKeyData` 与 `ReadyForQuery` 后进入 `Ready`。
+- **PostgreSQL**：当 `ssl.mode !== DISABLED`（默认 `VERIFY_FULL`）时，先发送 `SSLRequest` 并等待服务端单字节回复（仅 `S` 允许升级，不会静默降级），升级 TLS（按所选模式校验服务端身份：`REQUIRED` 仅加密不校验服务端身份，`VERIFY_CA` 校验证书链，`VERIFY_FULL` 同时校验主机名）后再发送 `StartupMessage`（含 `client_encoding = UTF8`），完成 `SCRAM-SHA-256`、`MD5` 或显式启用的明文认证，接收 `ParameterStatus`、`BackendKeyData` 与 `ReadyForQuery` 后进入 `Ready`。
 
 连接失败时两个驱动都不会自动重连或重放命令。TLS 细则见 [MySQL 连接配置与 TLS](Connections.md)与 [PostgreSQL 连接配置与 TLS](PostgreSQL-Connections.md)。
 
