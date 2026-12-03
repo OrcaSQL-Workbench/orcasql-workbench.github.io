@@ -1,5 +1,9 @@
 {
   "version": 2,
+  "sections": {
+    "MySQL 驱动": { "collapsible": true },
+    "PostgreSQL 驱动": { "collapsible": true }
+  },
   "pages": [
     { "source": "Home.md", "slug": "", "title": "ArkDB 开发者手册", "section": "开始使用" },
     { "source": "Worker-Integration.md", "slug": "worker-integration", "title": "Worker 集成", "section": "开始使用" },

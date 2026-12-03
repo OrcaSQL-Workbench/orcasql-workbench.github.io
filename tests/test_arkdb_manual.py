@@ -467,6 +467,45 @@ class ArkDbManualTests(unittest.TestCase):
                         failures.append(f"{text.text}: {ratio:.2f}:1")
                 self.assertEqual(failures, [], f"SVG labels below WCAG AA 4.5:1 in {theme}")
 
+    def test_driver_sections_are_collapsible_and_open_only_for_active_driver(self):
+        self.assertEqual(
+            self.documentation.collapsible_sections,
+            frozenset({"MySQL 驱动", "PostgreSQL 驱动"}),
+        )
+        workbench = Documentation(MANUALS["workbench"].source, MANUALS["workbench"])
+        self.assertEqual(workbench.collapsible_sections, frozenset())
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            build_site(self.manual.source, root, manual=self.manual)
+
+            def states(relative_path):
+                nav = re.search(
+                    r'<nav aria-label="ArkDB 开发者手册目录">(.*?)</nav>',
+                    (root / relative_path).read_text(encoding="utf-8"),
+                    re.DOTALL,
+                ).group(1)
+                for static_section in ("开始使用", "故障排查", "源码与构建"):
+                    self.assertIn(f'<h2 class="docs-navigation-section">{static_section}</h2>', nav)
+                matches = re.findall(
+                    r'<details class="docs-navigation-group"( open)?><summary class="docs-navigation-section">'
+                    r'<span class="docs-navigation-section-label">(.*?)</span>',
+                    nav,
+                )
+                return {label: bool(opened) for opened, label in matches}
+
+            self.assertEqual(states("index.html"), {"MySQL 驱动": False, "PostgreSQL 驱动": False})
+            self.assertEqual(states("getting-started/index.html"), {"MySQL 驱动": True, "PostgreSQL 驱动": False})
+            self.assertEqual(
+                states("transactions-and-cancellation/index.html"),
+                {"MySQL 驱动": True, "PostgreSQL 驱动": False},
+            )
+            self.assertEqual(
+                states("postgresql-getting-started/index.html"),
+                {"MySQL 驱动": False, "PostgreSQL 驱动": True},
+            )
+            self.assertEqual(states("troubleshooting/index.html"), {"MySQL 驱动": False, "PostgreSQL 驱动": False})
+
 
 if __name__ == "__main__":
     unittest.main()
