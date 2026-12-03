@@ -85,8 +85,11 @@ class DocumentationTests(unittest.TestCase):
     def write(self, name, text):
         (self.source / name).write_text(text, encoding="utf-8")
 
-    def write_navigation(self, version=1):
-        self.write("navigation.json", json.dumps({"version": version, "pages": self.pages}, ensure_ascii=False))
+    def write_navigation(self, version=1, sections=None):
+        manifest = {"version": version, "pages": self.pages}
+        if sections is not None:
+            manifest["sections"] = sections
+        self.write("navigation.json", json.dumps(manifest, ensure_ascii=False))
 
     def grouped_documentation(self):
         self.pages[0]["section"] = "开始使用"
@@ -190,6 +193,102 @@ class DocumentationTests(unittest.TestCase):
                 self.pages[0] = {"source": "Home.md", "slug": "", "title": "文档首页", **change}
                 self.pages[1]["section"] = "MySQL 使用指南"
                 self.write_navigation(version=2)
+                with self.assertRaises(ValueError):
+                    Documentation(self.source)
+
+    def test_collapsible_sections_open_only_for_active_section_and_keep_wiki_plain(self):
+        (self.source / "Guide.md").unlink()
+        self.pages = [
+            {"source": "Home.md", "slug": "", "title": "文档首页", "section": "开始使用"},
+            {"source": "Mysql.md", "slug": "mysql", "title": "MySQL 指南", "section": "MySQL & <驱动>"},
+            {"source": "MysqlLegacy.md", "slug": "mysql-legacy", "title": "旧版 MySQL",
+             "section": "MySQL & <驱动>", "nav": False},
+            {"source": "Postgres.md", "slug": "postgres", "title": "PG 指南", "section": "PostgreSQL 驱动"},
+        ]
+        self.write("Home.md", "# 文档首页\n")
+        self.write("Mysql.md", "# MySQL 指南\n")
+        self.write("MysqlLegacy.md", "# 旧版 MySQL\n")
+        self.write("Postgres.md", "# PG 指南\n")
+        self.write_navigation(version=2, sections={
+            "开始使用": {"collapsible": False},
+            "MySQL & <驱动>": {"collapsible": True},
+            "PostgreSQL 驱动": {"collapsible": True},
+        })
+        documentation = Documentation(self.source)
+        self.assertEqual(documentation.collapsible_sections, frozenset({"MySQL & <驱动>", "PostgreSQL 驱动"}))
+
+        site, wiki = self.root / "site", self.root / "wiki"
+        build_site(self.source, site)
+        export_wiki(self.source, wiki)
+
+        def parse_disclosures(path):
+            html = path.read_text(encoding="utf-8")
+            self.assertEqual(script_errors(Page(path)), [])
+            nav = re.search(r'<nav aria-label="用户文档目录">(.*?)</nav>', html, re.DOTALL).group(1)
+            self.assertIn('<h2 class="docs-navigation-section">开始使用</h2>', nav)
+            self.assertNotIn("<驱动>", nav)
+            matches = re.findall(
+                r'<details class="docs-navigation-group"( open)?><summary class="docs-navigation-section">'
+                r'<span class="docs-navigation-section-label">(.*?)</span>',
+                nav,
+            )
+            return {label: bool(opened) for opened, label in matches}
+
+        self.assertEqual(
+            parse_disclosures(site / "index.html"),
+            {"MySQL &amp; &lt;驱动&gt;": False, "PostgreSQL 驱动": False},
+        )
+        self.assertEqual(
+            parse_disclosures(site / "mysql" / "index.html"),
+            {"MySQL &amp; &lt;驱动&gt;": True, "PostgreSQL 驱动": False},
+        )
+        self.assertEqual(
+            parse_disclosures(site / "mysql-legacy" / "index.html"),
+            {"MySQL &amp; &lt;驱动&gt;": True, "PostgreSQL 驱动": False},
+        )
+        self.assertEqual(
+            parse_disclosures(site / "postgres" / "index.html"),
+            {"MySQL &amp; &lt;驱动&gt;": False, "PostgreSQL 驱动": True},
+        )
+
+        parser = NavigationParser()
+        parser.feed((site / "mysql" / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual(parser.links, [("/docs/", 2), ("/docs/mysql/", 2), ("/docs/postgres/", 2)])
+
+        sidebar = (wiki / "_Sidebar.md").read_text(encoding="utf-8")
+        self.assertNotIn("<details", sidebar)
+        self.assertIn("## MySQL & <驱动>\n\n- [MySQL 指南]", sidebar)
+        self.assertIn("## PostgreSQL 驱动\n\n- [PG 指南]", sidebar)
+
+    def test_invalid_section_metadata_is_rejected(self):
+        self.pages[0]["section"] = "开始使用"
+        self.pages[1]["section"] = "MySQL 使用指南"
+        self.pages.append({
+            "source": "Hidden.md", "slug": "hidden", "title": "隐藏页",
+            "section": "仅隐藏分组", "nav": False,
+        })
+        self.write("Hidden.md", "# 隐藏页\n")
+        invalid_manifests = [
+            {"version": 1, "pages": [{"source": "Home.md", "slug": "", "title": "文档首页"},
+                                     {"source": "Guide.md", "slug": "guide", "title": "使用指南"},
+                                     {"source": "Hidden.md", "slug": "hidden", "title": "隐藏页"}],
+             "sections": {}},
+            {"version": 2, "pages": self.pages, "section": {"开始使用": {"collapsible": True}}},
+            {"version": 2, "pages": self.pages, "sections": ["开始使用"]},
+            {"version": 2, "pages": self.pages, "sections": None},
+            {"version": 2, "pages": self.pages, "sections": {"不存在的分组": {"collapsible": True}}},
+            {"version": 2, "pages": self.pages, "sections": {"仅隐藏分组": {"collapsible": True}}},
+            {"version": 2, "pages": self.pages, "sections": {"开始使用": True}},
+            {"version": 2, "pages": self.pages, "sections": {"开始使用": {}}},
+            {"version": 2, "pages": self.pages, "sections": {"开始使用": {"collapsible": True, "open": True}}},
+            {"version": 2, "pages": self.pages, "sections": {"开始使用": {"collapsible": "true"}}},
+            {"version": 2, "pages": self.pages, "sections": {"开始使用": {"collapsible": 1}}},
+            {"version": 2, "pages": self.pages, "sections": {"开始使用": {"collapsible": 0}}},
+            {"version": 2, "pages": self.pages, "sections": {"开始使用": {"collapsible": None}}},
+        ]
+        for manifest in invalid_manifests:
+            with self.subTest(manifest=manifest):
+                self.write("navigation.json", json.dumps(manifest, ensure_ascii=False))
                 with self.assertRaises(ValueError):
                     Documentation(self.source)
 
