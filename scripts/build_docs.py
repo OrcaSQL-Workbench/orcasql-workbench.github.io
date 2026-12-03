@@ -155,6 +155,9 @@ class Documentation:
         version = manifest.get("version") if isinstance(manifest, dict) else None
         if type(version) is not int or version not in (1, 2):
             raise ValueError("Unsupported documentation navigation manifest.")
+        allowed_manifest_keys = {"version", "pages"} | ({"sections"} if version == 2 else set())
+        if manifest.keys() - allowed_manifest_keys:
+            raise ValueError("Invalid top-level fields for this navigation version.")
         entries = manifest.get("pages")
         if not isinstance(entries, list) or not entries:
             raise ValueError("Documentation navigation must contain pages.")
@@ -208,6 +211,19 @@ class Documentation:
         for page in self.pages:
             if page.in_navigation:
                 self.navigation.setdefault(page.section, []).append(page)
+        collapsible = set()
+        if "sections" in manifest:
+            sections = manifest["sections"]
+            if not isinstance(sections, dict):
+                raise ValueError("Documentation section metadata must be an object.")
+            for name, config in sections.items():
+                if name not in self.navigation:
+                    raise ValueError(f"Unknown or hidden navigation section: {name}")
+                if not isinstance(config, dict) or set(config) != {"collapsible"} or not isinstance(config["collapsible"], bool):
+                    raise ValueError(f"Invalid section metadata for {name}.")
+                if config["collapsible"]:
+                    collapsible.add(name)
+        self.collapsible_sections = frozenset(collapsible)
 
     def link(self, page, destination, surface, image=False):
         url = urlsplit(destination)
@@ -476,7 +492,18 @@ def site_page(documentation, page):
             + f">{escape(item.title)}</a></li>"
             for item in pages
         )
-        if section:
+        if section in documentation.collapsible_sections:
+            open_attr = " open" if page.section == section else ""
+            groups.append(
+                f'<li class="docs-navigation-collapsible"><details class="docs-navigation-group"{open_attr}>'
+                f'<summary class="docs-navigation-section">'
+                f'<span class="docs-navigation-section-label">{escape(section)}</span>'
+                '<svg class="docs-navigation-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+                'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                '<path d="M6 3.5 10.5 8 6 12.5"/></svg></summary>\n'
+                f"<ul>{links}</ul></details></li>"
+            )
+        elif section:
             groups.append(
                 f'<li><h2 class="docs-navigation-section">{escape(section)}</h2>\n'
                 f"<ul>{links}</ul></li>"
